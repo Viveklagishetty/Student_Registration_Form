@@ -2,8 +2,22 @@ const form = document.getElementById("registrationForm");
 const message = document.getElementById("message");
 const themeBtn = document.getElementById("themeBtn");
 
+function updateThemeButton() {
+    const isDarkMode = document.body.classList.contains("dark");
+    themeBtn.innerHTML = isDarkMode
+        ? '<i class="fa-solid fa-sun"></i><span>Light Mode</span>'
+        : '<i class="fa-solid fa-moon"></i><span>Dark Mode</span>';
+}
+
+function applyTimeBasedTheme() {
+    const hour = new Date().getHours();
+    const isNightTime = hour < 6 || hour >= 18;
+    document.body.classList.toggle("dark", isNightTime);
+    updateThemeButton();
+}
+
 form.addEventListener("submit", function(event) {
-    event.preventDefault();     
+    event.preventDefault();
 
     let fullname = document.getElementById("fullname").value.trim();
     let email = document.getElementById("email").value.trim();
@@ -12,37 +26,27 @@ form.addEventListener("submit", function(event) {
     let password = document.getElementById("password").value.trim();
     let confirmPassword = document.getElementById("confirmPassword").value.trim();
 
-    //Empty Field Validation
-
-    if(fullname === "" || email === "" || phone === "" || course === "" || password === "" || confirmPassword === "") {
+    if (fullname === "" || email === "" || phone === "" || course === "" || password === "" || confirmPassword === "") {
         alert("All fields are required.");
         return;
     }
 
-    // Email Validation
-
     let emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if(!emailPattern.test(email)) {
+    if (!emailPattern.test(email)) {
         alert("Please enter a valid email address.");
         return;
     }
 
-    // Phone Number Validation
-
     let phonePattern = /^[0-9]{10}$/;
-    if(!phonePattern.test(phone)) {
+    if (!phonePattern.test(phone)) {
         alert("Please enter a valid 10-digit phone number.");
         return;
     }
 
-    // Password Validation
-
-    if(password!== confirmPassword) {
+    if (password !== confirmPassword) {
         alert("Passwords do not match.");
         return;
     }
-
-    // Local Storage
 
     let students = {
         fullname: fullname,
@@ -50,7 +54,7 @@ form.addEventListener("submit", function(event) {
         phone: phone,
         course: course,
         password: password
-    }
+    };
 
     localStorage.setItem("student", JSON.stringify(students));
     form.reset();
@@ -64,13 +68,8 @@ form.addEventListener("reset", function() {
 });
 
 themeBtn.addEventListener("click", function() {
-    document.body.classList.toggle("dark-theme");
-
-    if(document.body.classList.contains("dark-theme")) 
-    {
-        themeBtn.innerHTML = '<i class="fa-solid fa-sun"></i> Light Mode';
-    }
-    else{
-        themeBtn.innerHTML = '<i class="fa-solid fa-moon"></i> Dark Mode';
-    }
+    document.body.classList.toggle("dark");
+    updateThemeButton();
 });
+
+applyTimeBasedTheme();
